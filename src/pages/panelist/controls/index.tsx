@@ -3,7 +3,7 @@ import { useRouter } from "next/router";
 import { useAuthRole } from "@/lib/useAuthRole";
 import NotFound from "@/pages/404";
 import PageHead from "@/components/layout/PageHead";
-import FeatureFlags from "@/pages/admin/components/FeatureFlags";
+import FeatureFlags from "@//components/admin/FeatureFlags";
 import ResultPublisher from "@/components/panelist/ResultPublisher";
 import GameControls from "@/components/panelist/GameControls";
 
