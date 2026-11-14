@@ -18,20 +18,20 @@ import {
     ExternalLink,
     Book,
 } from "lucide-react";
-import HeroEditor from "@/pages/admin/components/HeroEditor";
-import ProjectsEditor from "@/pages/admin/components/ProjectsEditor";
-import ActivitiesEditor from "@/pages/admin/components/ActivitiesEditor";
-import EventsEditor from "@/pages/admin/components/EventsEditor";
-import TeamEditor from "@/pages/admin/components/TeamEditor";
+import HeroEditor from "@/components/admin/HeroEditor";
+import ProjectsEditor from "@/components/admin/ProjectsEditor";
+import ActivitiesEditor from "@/components/admin/ActivitiesEditor";
+import EventsEditor from "@/components/admin/EventsEditor";
+import TeamEditor from "@/components/admin/TeamEditor";
 import PageHead from "./layout/PageHead";
 import PageSection from "./layout/PageSection";
-import ResourceEditor from "@/pages/admin/components/ResourceEditor";
-import BlogsEditor from "@/pages/admin/components/BlogsEditor";
-import RolesEditor from "@/pages/admin/components/Role";
-import FeatureFlags from "@/pages/admin/components/FeatureFlags";
-import TalkShowEditor from "@/pages/admin/components/TalkShowEditor";
-import EventsFormEditor from "@/pages/admin/components/EventsFormEditor";
-import PyqPapersEditor from "@/pages/admin/components/PyqPapersEditor";
+import ResourceEditor from "@/components/admin/ResourceEditor";
+import BlogsEditor from "@/components/admin/BlogsEditor";
+import RolesEditor from "@/components/admin/Role";
+import FeatureFlags from "@/components/admin/FeatureFlags";
+import TalkShowEditor from "@/components/admin/TalkShowEditor";
+import EventsFormEditor from "@/components/admin/EventsFormEditor";
+import PyqPapersEditor from "@/components/admin/PyqPapersEditor";
 
 export enum TabValues {
     HERO = "hero",

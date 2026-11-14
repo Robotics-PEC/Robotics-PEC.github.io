@@ -5,7 +5,7 @@ import PageHead from "@/components/layout/PageHead";
 import NotFound from "@/pages/404";
 import { Loader } from "@/components/layout/Loader";
 import { getEvents } from "@/lib/supabase/actions/events.actions";
-import AttendanceManager from "./components/AttendanceManager";
+import AttendanceManager from "@/components/admin/AttendanceManager";
 import {
     Accordion,
     AccordionContent,
