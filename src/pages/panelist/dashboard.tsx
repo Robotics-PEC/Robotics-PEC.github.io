@@ -2,6 +2,7 @@ import ApplicantList from "@/components/panelist/ApplicantList";
 import PanelSidebar from "@/components/panelist/PanelSidebar";
 import NotFound from "@/pages/404";
 import { useAuthRole } from "@/lib/useAuthRole";
+import { canAccessInterview } from "@/lib/role-access";
 import PageHead from "@/components/layout/PageHead";
 import { useEffect } from "react";
 import { useRouter } from "next/router";
@@ -24,7 +25,7 @@ const PanelistDashboard = () => {
         );
     }
 
-    if (!role || (role.slug !== "admin" && !role.slug.includes("panel"))) {
+    if (!canAccessInterview(role?.slug)) {
         return <NotFound />;
     }
 

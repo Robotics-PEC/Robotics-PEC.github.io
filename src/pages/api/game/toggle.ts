@@ -1,5 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
-import { createClient } from "@supabase/supabase-js";
+import { canAccessDeveloperTools } from "@/lib/role-access";
+import { getRequestRole } from "@/lib/supabase/request-role";
 
 export default async function handler(
     req: NextApiRequest,
@@ -10,56 +11,31 @@ export default async function handler(
     }
 
     try {
-        // 1. Verify Authorization
-        const authHeader = req.headers.authorization;
-        if (!authHeader || !authHeader.startsWith("Bearer ")) {
-            return res
-                .status(401)
-                .json({ error: "Unauthorized: Missing token" });
-        }
-
-        const token = authHeader.replace("Bearer ", "");
-
-        const supabase = createClient(
-            process.env.NEXT_PUBLIC_SUPABASE_API_ENDPOINT!,
-            process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-            { global: { headers: { Authorization: `Bearer ${token}` } } },
-        );
-
-        const {
-            data: { user },
-            error: authError,
-        } = await supabase.auth.getUser();
-
-        if (authError || !user) {
-            return res
-                .status(401)
-                .json({ error: "Unauthorized: Invalid token" });
-        }
-
-        // 2. Verify Role (Must be panelist or admin)
-        const { data: profileData } = await supabase
-            .from("profiles")
-            .select("userRoles(roles(slug))")
-            .eq("userId", user.id)
-            .maybeSingle();
-
-        const profile = profileData as any;
-
-        const roleData = Array.isArray(profile?.userRoles)
-            ? profile.userRoles[0]?.roles
-            : profile?.userRoles?.roles;
-
-        const roleSlug = roleData?.slug;
-
-        if (roleSlug !== "admin" && !roleSlug?.includes("panel")) {
+        const role = await getRequestRole(req);
+        if ("error" in role)
+            return res.status(role.status).json({ error: role.error });
+        if (!role.authenticated)
+            return res.status(401).json({ error: "Authentication required" });
+        if (!canAccessDeveloperTools(role.slug)) {
             return res
                 .status(403)
                 .json({ error: "Forbidden: Insufficient permissions" });
         }
-
-        // 3. Forward to Google Apps Script
-        const { enabled, action, resultsPublished } = req.body;
+        // Only forward the two actions exposed by Developer Controls.
+        const {
+            enabled,
+            action = "toggleGame",
+            resultsPublished,
+        } = req.body ?? {};
+        const toggle =
+            action === "toggleGame" && typeof enabled === "boolean"
+                ? { action, enabled }
+                : action === "toggleResults" &&
+                    typeof resultsPublished === "boolean"
+                  ? { action, resultsPublished }
+                  : null;
+        if (!toggle)
+            return res.status(400).json({ error: "Invalid game action" });
         const scriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL;
 
         if (!scriptUrl) {
@@ -74,11 +50,7 @@ export default async function handler(
             headers: {
                 "Content-Type": "text/plain",
             },
-            body: JSON.stringify({
-                action: action || "toggleGame",
-                enabled: enabled,
-                resultsPublished: resultsPublished,
-            }),
+            body: JSON.stringify(toggle),
         });
 
         if (response.ok) {

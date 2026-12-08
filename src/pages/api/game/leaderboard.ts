@@ -1,4 +1,6 @@
 import type { NextApiRequest, NextApiResponse } from "next";
+import { isInterviewPanelRole } from "@/lib/role-access";
+import { getRequestRole } from "@/lib/supabase/request-role";
 
 export default async function handler(
     req: NextApiRequest,
@@ -9,6 +11,13 @@ export default async function handler(
     }
 
     try {
+        res.setHeader("Cache-Control", "private, no-store");
+        const role = await getRequestRole(req);
+        if ("error" in role)
+            return res.status(role.status).json({ error: role.error });
+        if (isInterviewPanelRole(role.slug))
+            return res.status(403).json({ error: "Leaderboard access denied" });
+
         const scriptUrl = process.env.GOOGLE_APPS_SCRIPT_URL;
 
         if (!scriptUrl) {
@@ -24,13 +33,6 @@ export default async function handler(
 
         if (response.ok) {
             const data = await response.json();
-
-            // The magic of CDN Edge caching (Stale-While-Revalidate)
-            // Serve cached content for 10s. If older than 10s, serve stale instantly and refetch in background
-            res.setHeader(
-                "Cache-Control",
-                "public, s-maxage=10, stale-while-revalidate=59",
-            );
 
             return res.status(200).json(data);
         } else {

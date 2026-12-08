@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { useAuthRole } from "@/lib/useAuthRole";
+import { canAccessDeveloperTools } from "@/lib/role-access";
 import NotFound from "@/pages/404";
 import PageHead from "@/components/layout/PageHead";
 import FeatureFlags from "@//components/admin/FeatureFlags";
@@ -25,7 +26,7 @@ const PanelistControls = () => {
         );
     }
 
-    if (!role || (role.slug !== "admin" && !role.slug.includes("panel"))) {
+    if (!canAccessDeveloperTools(role?.slug)) {
         return <NotFound />;
     }
 
@@ -62,7 +63,7 @@ const PanelistControls = () => {
                         </h1>
                         <p className="text-gray-500 text-sm font-mono tracking-widest">
                             SYS.MODULE: GLOBAL_PLATFORM_STATE // ACCESS:
-                            ADMINISTRATOR
+                            {role?.slug === "admin" ? "ADMINISTRATOR" : "DEVELOPER"}
                         </p>
                     </div>
                     <div className="hidden sm:block text-right font-mono">

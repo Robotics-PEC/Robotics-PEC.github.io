@@ -1,16 +1,21 @@
 import { useState, useRef, useEffect } from "react";
 import fpPromise from "@fingerprintjs/fingerprintjs";
-import DinoGame, { preloadDinoAssets } from "./DinoGame";
+import DinoGame, { preloadDinoAssets } from "@/components/game/DinoGame";
 import FeedbackForm, { FeedbackData } from "@/components/FeedbackForm";
 import { useAuthRole } from "@/lib/useAuthRole";
+import { canAccessDeveloperTools, isInterviewPanelRole } from "@/lib/role-access";
+import { gameRequest } from "@/lib/supabase/actions/game.actions";
 import NotFound from "@/pages/404";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function GamePage() {
-    const { role, loading: roleLoading } = useAuthRole();
-    const isPanelist =
-        role && (role.slug === "admin" || role.slug.includes("panel"));
+    const { role, loading, userId } = useAuthRole();
+    if (loading) return <p role="status" className="p-6">Loading Game Data...</p>;
+    if (isInterviewPanelRole(role?.slug)) return <NotFound />;
+    return <Game key={userId ?? "guest"} canManageGame={canAccessDeveloperTools(role?.slug)} />;
+}
 
+function Game({ canManageGame }: { canManageGame: boolean }) {
     const [isGameEnabled, setIsGameEnabled] = useState<boolean | null>(null);
     const [isResultsPublished, setIsResultsPublished] = useState<
         boolean | null
@@ -33,7 +38,7 @@ export default function GamePage() {
 
     const fetchLeaderboardData = async (currentDeviceId: string) => {
         try {
-            const res = await fetch("/api/game/leaderboard");
+            const res = await gameRequest("/api/game/leaderboard");
             if (res.ok) {
                 const data = await res.json();
                 if (data && data.top50) {
@@ -79,7 +84,7 @@ export default function GamePage() {
     }, [feedbackData]);
 
     useEffect(() => {
-        if (isLoading || roleLoading || isGameEnabled === false) {
+        if (isLoading || isGameEnabled === false) {
             return;
         }
 
@@ -109,16 +114,18 @@ export default function GamePage() {
         return () => {
             cancelled = true;
         };
-    }, [isLoading, roleLoading, isGameEnabled]);
+    }, [isLoading, isGameEnabled]);
 
     useEffect(() => {
         let timeoutId: NodeJS.Timeout;
+        let cancelled = false;
 
         const init = async () => {
             try {
                 // 1. Generate fingerprint
                 const fp = await fpPromise.load();
                 const result = await fp.get();
+                if (cancelled) return;
                 const currentDeviceId = result.visitorId;
                 setDeviceId(currentDeviceId);
 
@@ -134,10 +141,12 @@ export default function GamePage() {
 
                 // 3. Fetch initial leaderboard and verify against Google Sheets
                 await fetchLeaderboardData(currentDeviceId);
+                if (cancelled) return;
 
                 // 4. Setup fast polling with Jitter to prevent stampedes (10s + up to 5s random delay)
                 const pollLeaderboard = async () => {
                     await fetchLeaderboardData(currentDeviceId);
+                    if (cancelled) return;
                     const jitterMs = Math.floor(Math.random() * 5000);
                     timeoutId = setTimeout(pollLeaderboard, 10000 + jitterMs);
                 };
@@ -150,12 +159,13 @@ export default function GamePage() {
             } catch (err) {
                 console.error("Failed to init game data", err);
             } finally {
-                setIsLoading(false);
+                if (!cancelled) setIsLoading(false);
             }
         };
         init();
 
         return () => {
+            cancelled = true;
             if (timeoutId) clearTimeout(timeoutId);
         };
     }, []);
@@ -223,13 +233,14 @@ export default function GamePage() {
 
         // Send payload in the background
         try {
-            await fetch("/api/game/submit", {
+            const response = await gameRequest("/api/game/submit", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                 },
                 body: JSON.stringify(payload),
             });
+            if (!response.ok) throw new Error("Game score submission failed");
             console.log("Successfully securely saved score!");
         } catch (error) {
             console.error("Failed to securely send data:", error);
@@ -241,7 +252,7 @@ export default function GamePage() {
         setGameKey((k) => k + 1);
     };
 
-    if (isLoading || roleLoading) {
+    if (isLoading) {
         return (
             <div className="min-h-screen bg-[#F6F6F7] flex items-center justify-center p-4">
                 <div className="text-slate-500 animate-pulse">
@@ -260,15 +271,15 @@ export default function GamePage() {
                 </div>
             );
         } else {
-            if (!isPanelist) {
+            if (!canManageGame) {
                 return <NotFound />;
             }
-            // Panelist: game is disabled, results not yet published — show holding screen
+            // Staff can see the game state before results are published.
             return (
                 <div className="min-h-screen bg-slate-50 flex flex-col items-center justify-center p-4 relative">
                     <div className="text-center max-w-md mt-16">
                         <div className="text-blue-600 font-mono text-xs tracking-[0.3em] uppercase mb-4 border border-blue-200 bg-blue-50 px-4 py-1.5 rounded-full inline-block">
-                            [ PANELIST VIEW ]
+                            [ STAFF VIEW ]
                         </div>
                         <h2 className="text-2xl font-bold text-slate-800 mb-2">
                             Game is Disabled

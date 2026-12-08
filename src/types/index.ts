@@ -53,7 +53,7 @@ export interface PublicUrlType {
     url: string;
 }
 
-interface FormTeamType {
+export interface FormTeamType {
     id: string;
     firstName: string;
     lastName: string;

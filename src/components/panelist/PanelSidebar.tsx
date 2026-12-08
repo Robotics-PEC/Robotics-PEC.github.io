@@ -41,8 +41,8 @@ const PanelSidebar = () => {
             return;
         }
 
-        if (role.slug === "admin") {
-            setMyName("Admin");
+        if (role.slug === "admin" || role.slug === "developer") {
+            setMyName(role.slug === "admin" ? "Admin" : "Developer");
             setMyPanelNumber(null);
             return;
         }
@@ -64,7 +64,12 @@ const PanelSidebar = () => {
      * ---------------------------------------------------------
      */
     useEffect(() => {
-        if (!role || role.slug === "admin" || myPanelNumber !== null) {
+        if (
+            !role ||
+            role.slug === "admin" ||
+            role.slug === "developer" ||
+            myPanelNumber !== null
+        ) {
             return;
         }
 
@@ -206,10 +211,12 @@ const PanelSidebar = () => {
 
                 {isLoading ? (
                     <p className="mt-6 text-sm text-gray-500">Loading...</p>
-                ) : role?.slug === "admin" ? (
+                ) : role?.slug === "admin" || role?.slug === "developer" ? (
                     <div className="flex flex-col items-center justify-center py-4">
                         <p className="mt-3 font-semibold text-gray-800">
-                            Admin Access
+                            {role.slug === "admin"
+                                ? "Admin Access"
+                                : "Developer Access"}
                         </p>
 
                         <p className="text-sm text-gray-500">Spectator Mode</p>

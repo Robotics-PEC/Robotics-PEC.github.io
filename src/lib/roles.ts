@@ -8,8 +8,10 @@ import { client } from "./supabase/supabase";
 export const PAGES: { path: string; label: string; group?: string }[] = [
     { path: "/", label: "Home" },
     { path: "/dashboard", label: "Dashboard" },
+    { path: "/inventory", label: "Inventory" },
     { path: "/settings", label: "Settings", group: "Account" },
     { path: "/admin", label: "Admin", group: "Admin" },
+    { path: "/admin/inventory", label: "Inventory Management", group: "Admin" },
     { path: "/admin/roles", label: "Admin · Roles", group: "Admin" },
 ];
 

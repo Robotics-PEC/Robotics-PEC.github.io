@@ -1,5 +1,7 @@
 import type { NextApiRequest, NextApiResponse } from "next";
 import crypto from "crypto";
+import { isInterviewPanelRole } from "@/lib/role-access";
+import { getRequestRole } from "@/lib/supabase/request-role";
 
 export default async function handler(
     req: NextApiRequest,
@@ -10,6 +12,11 @@ export default async function handler(
     }
 
     try {
+        const role = await getRequestRole(req);
+        if ("error" in role)
+            return res.status(role.status).json({ error: role.error });
+        if (isInterviewPanelRole(role.slug))
+            return res.status(403).json({ error: "Game access denied" });
         const payload = req.body;
 
         // We get the secret and script URL from the .env
