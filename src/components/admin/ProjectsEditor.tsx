@@ -17,7 +17,6 @@ import {
     uploadProject,
 } from "@/lib/supabase/actions/project.actions";
 import { FormProjectType } from "@/types";
-import { Loader } from "../../../components/layout/Loader";
 import { HTMLToMarkdown, urlToBase64 } from "@/lib/utils";
 import {
     DynamicForm,
@@ -28,6 +27,7 @@ import {
     SubmitConfigKey,
     type FormConfig,
 } from "@/lib/form-builder";
+import { Loader } from "../layout/Loader";
 
 type ProjectFormValues = {
     title: string;

@@ -2,10 +2,10 @@ import React from "react";
 import { Label } from "./ui/label";
 import { Input } from "./ui/input";
 import { FormFieldProps } from "@/types";
-import MarkdownEditor from "../pages/admin/components/MarkdownEditor";
+import MarkdownEditor from "@/components/admin/MarkdownEditor";
 import Blob from "./Blob";
 import DatePicker from "./DatePicker";
-import SelectSearch from "@/pages/admin/components/SelectSearch";
+import SelectSearch from "@/components/admin/SelectSearch";
 import { teamCategoryOptions } from "@/lib/utils";
 
 const FormField = ({

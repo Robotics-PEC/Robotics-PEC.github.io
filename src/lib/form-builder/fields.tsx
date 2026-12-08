@@ -21,10 +21,10 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { RadioGroup, RadioGroupItem } from "@/components/ui/radio-group";
 import { Label } from "@/components/ui/label";
 import { cn } from "@/lib/utils";
-import MarkdownEditor from "@/pages/admin/components/MarkdownEditor";
+import MarkdownEditor from "@/components/admin/MarkdownEditor";
 import Blob from "@/components/Blob";
 import DatePicker from "@/components/DatePicker";
-import SelectSearch from "@/pages/admin/components/SelectSearch";
+import SelectSearch from "@/components/admin/SelectSearch";
 import { FileUploader } from "@/components/FileUploader";
 import {
     FieldConfig,
