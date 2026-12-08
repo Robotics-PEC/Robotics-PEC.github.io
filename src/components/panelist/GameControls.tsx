@@ -1,11 +1,11 @@
 import { useState, useEffect } from "react";
-import { client } from "@/lib/supabase/supabase";
+import { gameRequest } from "@/lib/supabase/actions/game.actions";
+import { canAccessDeveloperTools } from "@/lib/role-access";
 import { useAuthRole } from "@/lib/useAuthRole";
 
 const GameControls = () => {
     const { role } = useAuthRole();
-    const isPanelist =
-        role && (role.slug === "admin" || role.slug.includes("panel"));
+    const canManageGame = canAccessDeveloperTools(role?.slug);
 
     const [isGameEnabled, setIsGameEnabled] = useState<boolean | null>(null);
     const [isResultsPublished, setIsResultsPublished] =
@@ -15,10 +15,11 @@ const GameControls = () => {
     const [isTogglingResults, setIsTogglingResults] = useState(false);
 
     useEffect(() => {
+        if (!canManageGame) return;
         // Fetch current game state from backend
         const fetchState = async () => {
             try {
-                const res = await fetch("/api/game/leaderboard");
+                const res = await gameRequest("/api/game/leaderboard");
                 if (res.ok) {
                     const data = await res.json();
                     setIsGameEnabled(data.isGameEnabled);
@@ -29,20 +30,15 @@ const GameControls = () => {
             }
         };
         fetchState();
-    }, []);
+    }, [canManageGame]);
 
     const handleToggleGame = async () => {
         setIsToggling(true);
         try {
-            const {
-                data: { session },
-            } = await client.auth.getSession();
-
-            const res = await fetch("/api/game/toggle", {
+            const res = await gameRequest("/api/game/toggle", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${session?.access_token || ""}`,
                 },
                 body: JSON.stringify({ enabled: !isGameEnabled }),
             });
@@ -61,15 +57,10 @@ const GameControls = () => {
     const handleToggleResults = async () => {
         setIsTogglingResults(true);
         try {
-            const {
-                data: { session },
-            } = await client.auth.getSession();
-
-            const res = await fetch("/api/game/toggle", {
+            const res = await gameRequest("/api/game/toggle", {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
-                    Authorization: `Bearer ${session?.access_token || ""}`,
                 },
                 body: JSON.stringify({
                     action: "toggleResults",
@@ -88,7 +79,7 @@ const GameControls = () => {
         }
     };
 
-    if (!isPanelist) return null;
+    if (!canManageGame) return null;
 
     if (isGameEnabled === null) {
         return (

@@ -1,6 +1,13 @@
-export type ItemCondition = "Brand New" | "Good" | "Fair" | "Damaged/Maintenance";
+export const ITEM_CONDITIONS = [
+    "Brand New",
+    "Good",
+    "Fair",
+    "Damaged/Maintenance",
+] as const;
+export type ItemCondition = (typeof ITEM_CONDITIONS)[number];
 
-export type RequestStatus = "pending" | "approved" | "rejected" | "returned" | "cancelled";
+export type RequestStatus =
+    "pending" | "approved" | "rejected" | "returned" | "cancelled";
 
 export interface InventoryItem {
     id: string;
@@ -15,11 +22,15 @@ export interface InventoryItem {
     max_borrow_days: number;
     max_quantity_per_request: number;
     image_url: string | null;
+    archived_at?: string | null;
     created_at: string;
     updated_at: string;
 }
 
-export type InventoryItemInput = Omit<InventoryItem, "id" | "created_at" | "updated_at">;
+export type InventoryItemInput = Omit<
+    InventoryItem,
+    "id" | "created_at" | "updated_at" | "archived_at"
+>;
 
 export interface InventoryRequest {
     id: string;
@@ -27,6 +38,8 @@ export interface InventoryRequest {
     profile_id: string;
     quantity: number;
     item_condition_snapshot: string;
+    unit_price_snapshot: number | null;
+    returned_condition: ItemCondition | null;
     start_date: string;
     expected_return_date: string;
     actual_return_date: string | null;
@@ -43,16 +56,15 @@ export interface InventoryRequest {
         id: string;
         email: string | null;
         fullName: string | null;
-        avatarUrl: string | null;
+        sid: string | null;
     };
 }
 
 export interface BorrowRequestInput {
     item_id: string;
-    profile_id: string;
     quantity: number;
     item_condition_snapshot: string;
-    start_date?: string;
+    unit_price_snapshot: number;
     expected_return_date: string;
     liability_consent_agreed: boolean;
     consent_signature_text: string;

@@ -15,6 +15,11 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet";
 import { useRouter } from "next/router";
 
 import { useAuthRole } from "@/lib/useAuthRole";
+import {
+    canAccessAdminInventory,
+    canAccessMemberInventory,
+} from "@/lib/inventory/validation";
+import { canAccessInterview, isNonAdminStaff } from "@/lib/role-access";
 import { handleLogout, sanitizeRedirectPath } from "@/lib/utils";
 
 const getInitials = (value: string) => {
@@ -32,11 +37,16 @@ const getInitials = (value: string) => {
 };
 
 const Header = () => {
-    const { role, user, isAdmin: roleIsAdmin } = useAuthRole();
+    const { role, user, loading, isAdmin: roleIsAdmin } = useAuthRole();
     const router = useRouter();
     const [profileOpen, setProfileOpen] = useState(false);
-    const isAdmin = router.pathname === "/admin/page" || roleIsAdmin;
-    const isPanelist = role?.slug === "admin" || role?.slug?.includes("panel");
+    const isAdmin =
+        roleIsAdmin ||
+        (!loading &&
+            !isNonAdminStaff(role?.slug) &&
+            router.pathname === "/admin/page");
+    const showInterview = canAccessInterview(role?.slug);
+    const managesInventory = canAccessAdminInventory(role?.slug);
     const displayName =
         user?.user_metadata?.full_name ?? user?.user_metadata?.name ?? null;
     const displayEmail = user?.email ?? null;
@@ -102,21 +112,21 @@ const Header = () => {
                                     {item.name}
                                 </Link>
                             ))}
-                            {isPanelist && (
-                                <>
-                                    <Link
-                                        href="/panelist/dashboard"
-                                        className="text-sm font-medium text-primary hover:text-foreground transition-colors"
-                                    >
-                                        Interview
-                                    </Link>
-                                    <Link
-                                        href="/panelist/controls"
-                                        className="text-sm font-medium text-primary hover:text-foreground transition-colors"
-                                    >
-                                        Dev Control
-                                    </Link>
-                                </>
+                            {showInterview && (
+                                <Link
+                                    href="/panelist/dashboard"
+                                    className="text-sm font-medium text-primary hover:text-foreground transition-colors"
+                                >
+                                    Interview
+                                </Link>
+                            )}
+                            {managesInventory && (
+                                <Link
+                                    href="/panelist/controls"
+                                    className="text-sm font-medium text-primary hover:text-foreground transition-colors"
+                                >
+                                    Dev Control
+                                </Link>
                             )}
                             {isAdmin && (
                                 <>
@@ -211,6 +221,52 @@ const Header = () => {
                                             </div>
                                         </div>
 
+                                        {!loading &&
+                                            canAccessMemberInventory(
+                                                Boolean(user),
+                                            ) && (
+                                                <Button
+                                                    asChild
+                                                    variant="ghost"
+                                                    className="w-full justify-start"
+                                                    onClick={() =>
+                                                        setProfileOpen(false)
+                                                    }
+                                                >
+                                                    <Link href="/inventory">
+                                                        Inventory
+                                                    </Link>
+                                                </Button>
+                                            )}
+                                        {role?.slug === "developer" && (
+                                            <Button
+                                                asChild
+                                                variant="ghost"
+                                                className="w-full justify-start"
+                                                onClick={() =>
+                                                    setProfileOpen(false)
+                                                }
+                                            >
+                                                <Link href="/game">
+                                                    Dino Game
+                                                </Link>
+                                            </Button>
+                                        )}
+                                        {managesInventory && (
+                                            <Button
+                                                asChild
+                                                variant="ghost"
+                                                className="w-full justify-start"
+                                                onClick={() =>
+                                                    setProfileOpen(false)
+                                                }
+                                            >
+                                                <Link href="/admin/inventory">
+                                                    Inventory Management
+                                                </Link>
+                                            </Button>
+                                        )}
+
                                         <Button
                                             type="button"
                                             variant="outline"
@@ -256,21 +312,21 @@ const Header = () => {
                                             {item.name}
                                         </Link>
                                     ))}
-                                    {isPanelist && (
-                                        <>
-                                            <Link
-                                                href="/panelist/dashboard"
-                                                className="text-lg font-medium px-4 py-2 hover:bg-accent rounded-md transition-colors text-primary"
-                                            >
-                                                Interview
-                                            </Link>
-                                            <Link
-                                                href="/panelist/controls"
-                                                className="text-lg font-medium px-4 py-2 hover:bg-accent rounded-md transition-colors text-primary"
-                                            >
-                                                Dev Control
-                                            </Link>
-                                        </>
+                                    {showInterview && (
+                                        <Link
+                                            href="/panelist/dashboard"
+                                            className="text-lg font-medium px-4 py-2 hover:bg-accent rounded-md transition-colors text-primary"
+                                        >
+                                            Interview
+                                        </Link>
+                                    )}
+                                    {managesInventory && (
+                                        <Link
+                                            href="/panelist/controls"
+                                            className="text-lg font-medium px-4 py-2 hover:bg-accent rounded-md transition-colors text-primary"
+                                        >
+                                            Dev Control
+                                        </Link>
                                     )}
                                 </div>
                             </SheetContent>

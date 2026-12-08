@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useRouter } from "next/router";
 import { useAuthRole } from "@/lib/useAuthRole";
+import { canAccessInterview } from "@/lib/role-access";
 import NotFound from "@/pages/404";
 
 const PanelistIndex = () => {
@@ -11,10 +12,7 @@ const PanelistIndex = () => {
         if (!loading) {
             if (!userId) {
                 router.replace("/login");
-            } else if (
-                role &&
-                (role.slug === "admin" || role.slug.includes("panel"))
-            ) {
+            } else if (canAccessInterview(role?.slug)) {
                 router.replace("/panelist/dashboard");
             }
         }
@@ -28,7 +26,7 @@ const PanelistIndex = () => {
         );
     }
 
-    if (role && (role.slug === "admin" || role.slug.includes("panel"))) {
+    if (canAccessInterview(role?.slug)) {
         return (
             <div className="min-h-screen flex items-center justify-center">
                 <p>Redirecting to dashboard...</p>

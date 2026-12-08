@@ -1,5 +1,6 @@
 import { NextApiRequest, NextApiResponse } from "next";
 import { createClient } from "@supabase/supabase-js";
+import { getRequestRole } from "@/lib/supabase/request-role";
 
 const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_API_ENDPOINT!;
 const supabaseAnonKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!;
@@ -30,6 +31,13 @@ export default async function handler(
     const { id, filePath, isVerified } = req.body;
 
     try {
+        const role = await getRequestRole(req);
+        if ("error" in role)
+            return res.status(role.status).json({ error: role.error });
+        if (!role.authenticated)
+            return res.status(401).json({ error: "Authentication required" });
+        if (role.slug !== "admin")
+            return res.status(403).json({ error: "Admin access required" });
         const supabase = getSupabaseClient(req);
         const supabaseAdmin = getAdminSupabaseClient();
 

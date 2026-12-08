@@ -5,6 +5,7 @@ import {
     canAccessMemberInventory,
 } from "../../lib/inventory/validation";
 import type { InventoryItem } from "../../types/inventory";
+import { canAccessDeveloperTools, canAccessInterview, isNonAdminStaff } from "../../lib/role-access";
 
 const mockItem: InventoryItem = {
     id: "item-123",
@@ -180,9 +181,23 @@ export function runInventoryUnitTests() {
         assert(canAccessAdminInventory("member") === false, "Regular member cannot access admin inventory");
     });
 
-    runTest("test_panel_role_can_access_admin_inventory", () => {
-        assert(canAccessAdminInventory("panel-1") === true, "panel-1 slug can access admin inventory");
-        assert(canAccessAdminInventory("recruitment-panel") === true, "recruitment-panel slug can access admin inventory");
+    runTest("test_panel_roles_keep_student_access_and_interview", () => {
+        for (const slug of ["panel-1", "recruitment-panel", "panelist", "panel-members"]) {
+            assert(canAccessInterview(slug), slug + " can access Interview");
+            assert(!canAccessAdminInventory(slug), slug + " cannot manage inventory");
+            assert(canAccessMemberInventory(true), slug + " can use student inventory");
+            assert(!canAccessDeveloperTools(slug), slug + " cannot open Developer Controls");
+            assert(isNonAdminStaff(slug), slug + " cannot open admin routes");
+        }
+        assert(!canAccessInterview("control-panel"), "Unrelated role names do not grant access");
+    });
+
+    runTest("test_developer_can_use_operations_and_interview", () => {
+        assert(canAccessInterview("developer"), "Developer can access Interview");
+        assert(canAccessDeveloperTools("developer"), "Developer can access Developer Controls");
+        assert(canAccessAdminInventory("developer"), "Developer can manage inventory");
+        assert(canAccessMemberInventory(true), "Developer can borrow equipment");
+        assert(isNonAdminStaff("developer"), "Developer cannot open admin routes");
     });
 
     runTest("test_admin_role_can_access_both_views", () => {
@@ -190,7 +205,7 @@ export function runInventoryUnitTests() {
         assert(canAccessMemberInventory(true) === true, "admin can access member catalog");
     });
 
-    console.log("--- All 11 Unit Tests Passed Successfully ---");
+    console.log("--- All inventory unit tests passed ---");
 }
 
 // Auto-run if executed directly via node

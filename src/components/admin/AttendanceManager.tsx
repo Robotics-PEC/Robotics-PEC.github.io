@@ -4,6 +4,7 @@ import { Card } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/hooks/use-toast";
 import { addWalkInAttendance } from "@/lib/supabase/actions/attendance.actions";
+import { client } from "@/lib/supabase/supabase";
 
 const AttendanceManager = ({
     eventId,
@@ -19,10 +20,24 @@ const AttendanceManager = ({
 
     useEffect(() => {
         const fetchCode = async () => {
-            const response = await fetch("/api/get-attendance-code");
-            const data = await response.json();
-            if (data.code) {
-                setOtpCode(data.code);
+            try {
+                const {
+                    data: { session },
+                } = await client.auth.getSession();
+                if (!session) {
+                    setOtpCode("");
+                    return;
+                }
+                const response = await fetch("/api/get-attendance-code", {
+                    headers: {
+                        Authorization: "Bearer " + session.access_token,
+                    },
+                });
+                setOtpCode(
+                    response.ok ? ((await response.json()).code ?? "") : "",
+                );
+            } catch {
+                setOtpCode("");
             }
         };
 

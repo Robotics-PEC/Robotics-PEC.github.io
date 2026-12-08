@@ -319,8 +319,7 @@ function Sortable<T>(props: SortableProps<T>) {
 
 const SortableContentContext = React.createContext<boolean>(false);
 
-interface SortableContentProps
-    extends React.ComponentProps<"div">, useRender.ComponentProps<"div"> {
+interface SortableContentProps extends useRender.ComponentProps<"div"> {
     strategy?: SortableContextProps["strategy"];
     children: React.ReactNode;
     withoutSlot?: boolean;
@@ -390,8 +389,7 @@ function useSortableItemContext(consumerName: string) {
     return context;
 }
 
-interface SortableItemProps
-    extends React.ComponentProps<"div">, useRender.ComponentProps<"div"> {
+interface SortableItemProps extends useRender.ComponentProps<"div"> {
     value: UniqueIdentifier;
     asHandle?: boolean;
     disabled?: boolean;
@@ -507,10 +505,7 @@ function SortableItem(props: SortableItemProps) {
     );
 }
 
-interface SortableItemHandleProps
-    extends
-        React.ComponentProps<"button">,
-        useRender.ComponentProps<"button"> {}
+type SortableItemHandleProps = useRender.ComponentProps<"button">;
 
 function SortableItemHandle(props: SortableItemHandleProps) {
     const { disabled, className, render, ref, ...itemHandleProps } = props;
