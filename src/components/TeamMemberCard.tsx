@@ -45,6 +45,7 @@ export default function TeamMemberCard({ member }: TeamMemberCardProps) {
                     src={member.image}
                     alt={member.name}
                     fill
+                    unoptimized
                     className={`
             object-cover
             transition-all

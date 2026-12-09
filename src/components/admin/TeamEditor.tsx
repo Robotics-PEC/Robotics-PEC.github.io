@@ -34,6 +34,10 @@ const emptyData: FormTeamType = {
     role: "",
     image: "",
     category: "",
+    department: "",
+    github: "",
+    linkedin: "",
+    description: "",
 };
 
 type TeamFormValues = {
@@ -42,6 +46,10 @@ type TeamFormValues = {
     image: string;
     role: string;
     category: string;
+    description: string;
+    department: string;
+    github: string;
+    linkedin: string;
 };
 
 const TeamEditor = () => {
@@ -170,6 +178,11 @@ const TeamEditor = () => {
                         [FieldConfigKey.REQUIRED]: true,
                         onFileNameChange: setImageName,
                     },
+                ],
+            },
+            {
+                [SectionKey.COLUMNS]: 2,
+                [SectionKey.FIELDS]: [
                     {
                         [FieldConfigKey.NAME]: "role",
                         [FieldConfigKey.LABEL]: "Role",
@@ -184,6 +197,38 @@ const TeamEditor = () => {
                         [FieldConfigKey.PLACEHOLDER]: "Select category",
                         [FieldConfigKey.OPTIONS]: teamCategoryOptions,
                         [FieldConfigKey.REQUIRED]: true,
+                    },
+                ],
+            },
+            {
+                [SectionKey.COLUMNS]: 2,
+                [SectionKey.FIELDS]: [
+                    {
+                        [FieldConfigKey.NAME]: "description",
+                        [FieldConfigKey.LABEL]: "Description",
+                        [FieldConfigKey.TYPE]: FieldType.TEXT,
+                        [FieldConfigKey.PLACEHOLDER]:
+                            "Very Good Teacher + Helper",
+                        [FieldConfigKey.REQUIRED]: true,
+                    },
+                    {
+                        [FieldConfigKey.NAME]: "department",
+                        [FieldConfigKey.LABEL]: "Department",
+                        [FieldConfigKey.TYPE]: FieldType.TEXT,
+                        [FieldConfigKey.PLACEHOLDER]: "Electrical Engineering",
+                    },
+                    {
+                        [FieldConfigKey.NAME]: "github",
+                        [FieldConfigKey.LABEL]: "Github Link",
+                        [FieldConfigKey.TYPE]: FieldType.TEXT,
+                        [FieldConfigKey.PLACEHOLDER]: "https://github.com/...",
+                    },
+                    {
+                        [FieldConfigKey.NAME]: "linkedin",
+                        [FieldConfigKey.LABEL]: "LinkedIn Profile Link",
+                        [FieldConfigKey.TYPE]: FieldType.TEXT,
+                        [FieldConfigKey.PLACEHOLDER]:
+                            "https://www.linkedin.com/...",
                     },
                 ],
             },

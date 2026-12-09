@@ -2,72 +2,40 @@
 
 import { useEffect, useMemo, useState } from "react";
 
-import { getStorageImageUrl } from "@/lib/supabase/actions/storage.actions";
 import { getTeamMembers } from "@/lib/supabase/actions/team.actions";
 
-import { teamDetails, teamOrder } from "@/data/team_details";
-
 import TeamMemberCard from "../../components/TeamMemberCard";
+import DinoSubmitOverlay from "@/components/DinoSubmitOverlay";
+
+type TeamMemberRow = {
+    id: string;
+    firstName: string | null;
+    lastName: string | null;
+    role: string | null;
+    image: string | null;
+    department: string | null;
+    description: string | null;
+    github: string | null;
+    linkedin: string | null;
+};
 
 type TeamMember = {
     id: string;
     name: string;
     role: string;
-    description?: string;
+    description: string;
     location?: string;
     image: string;
     socials?: {
-        twitter?: string;
+        github?: string;
         linkedin?: string;
-        website?: string;
     };
 };
 
 export default function TeamPage() {
     const [teamMembers, setTeamMembers] = useState<TeamMember[]>([]);
-    const [resolvedImageUrls, setResolvedImageUrls] = useState<
-        Record<string, string | null>
-    >({});
 
     const [loadingMembers, setLoadingMembers] = useState(true);
-    const [loadingImages, setLoadingImages] = useState(true);
-
-    /*
-     * Merge Supabase rows with team_details.ts, then apply explicit order.
-     *
-     * Supabase provides: name, role (job title, e.g. "Website Subhead"), image
-     * team_details.ts provides: description, location, socials
-     */
-    const membersWithDetails = useMemo(() => {
-        const merged = teamMembers.map((member) => {
-            const details = teamDetails[member.name];
-
-            return {
-                ...member,
-                role: member.role, // straight from Supabase `role` column
-                description:
-                    details?.description ??
-                    "Core member of the Robotics Society team.",
-                location: details?.location,
-                socials: {
-                    ...details?.socials,
-                    ...member.socials,
-                },
-            };
-        });
-
-        return merged.sort((a, b) => {
-            const ai = teamOrder.indexOf(a.name);
-            const bi = teamOrder.indexOf(b.name);
-
-            // Anyone not in teamOrder sorts after everyone who is,
-            // then alphabetically among themselves.
-            if (ai === -1 && bi === -1) return a.name.localeCompare(b.name);
-            if (ai === -1) return 1;
-            if (bi === -1) return -1;
-            return ai - bi;
-        });
-    }, [teamMembers]);
 
     /*
      * Fetch team members from Supabase
@@ -86,21 +54,25 @@ export default function TeamPage() {
                 }
 
                 const formattedMembers: TeamMember[] = data.map(
-                    (member: {
-                        id: string;
-                        firstName: string;
-                        lastName: string;
-                        role: string;
-                        image: string;
-                    }) => ({
+                    (member: TeamMemberRow) => ({
                         id: member.id,
-                        name: `${member.firstName} ${member.lastName}`
+                        name: `${member.firstName ?? ""} ${member.lastName ?? ""}`
                             .replace(/\s+/g, " ")
                             .trim(),
-                        role: member.role,
-                        image: member.image,
+                        role: member.role ?? "",
+                        description:
+                            member.description ??
+                            "Core member of the Robotics Society team.",
+                        location: member.department ?? undefined,
+                        image: member.image ?? "",
+                        socials: {
+                            github: member.github ?? undefined,
+                            linkedin: member.linkedin ?? undefined,
+                        },
                     }),
                 );
+
+                console.log({ formattedMembers });
 
                 setTeamMembers(formattedMembers);
             } catch (error) {
@@ -124,43 +96,8 @@ export default function TeamPage() {
         };
     }, []);
 
-    /*
-     * Resolve Supabase Storage image URLs
-     */
-    useEffect(() => {
-        let isActive = true;
-
-        const fetchImageUrls = async () => {
-            if (membersWithDetails.length === 0) {
-                setResolvedImageUrls({});
-                setLoadingImages(false);
-                return;
-            }
-
-            setLoadingImages(true);
-
-            const urlPairs = await Promise.all(
-                membersWithDetails.map(async (member) => {
-                    const url = await getStorageImageUrl(member.image || "");
-
-                    return [member.id, url] as const;
-                }),
-            );
-
-            if (!isActive) {
-                return;
-            }
-
-            setResolvedImageUrls(Object.fromEntries(urlPairs));
-            setLoadingImages(false);
-        };
-
-        void fetchImageUrls();
-
-        return () => {
-            isActive = false;
-        };
-    }, [membersWithDetails]);
+    if (loadingMembers)
+        return <DinoSubmitOverlay submitting={true} onClose={() => {}} />;
 
     return (
         <main className="min-h-screen bg-[#fafafa] px-5 py-20 md:px-8 lg:px-12">
@@ -193,16 +130,8 @@ export default function TeamPage() {
             xl:grid-cols-4
           "
                 >
-                    {membersWithDetails.map((member) => (
-                        <TeamMemberCard
-                            key={member.id}
-                            member={{
-                                ...member,
-                                image:
-                                    resolvedImageUrls[member.id] ??
-                                    member.image,
-                            }}
-                        />
+                    {teamMembers.map((member) => (
+                        <TeamMemberCard key={member.id} member={member} />
                     ))}
                 </div>
             </section>

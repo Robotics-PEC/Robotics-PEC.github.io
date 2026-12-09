@@ -23,6 +23,11 @@ const nextConfig: NextConfig = {
                 hostname: supabaseHostname,
                 pathname: "/storage/v1/object/public/**",
             },
+            {
+                protocol: "http",
+                hostname: supabaseHostname,
+                pathname: "/storage/v1/object/public/**",
+            },
         ],
     },
     trailingSlash: true,
