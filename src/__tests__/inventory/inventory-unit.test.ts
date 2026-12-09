@@ -5,7 +5,11 @@ import {
     canAccessMemberInventory,
 } from "../../lib/inventory/validation";
 import type { InventoryItem } from "../../types/inventory";
-import { canAccessDeveloperTools, canAccessInterview, isNonAdminStaff } from "../../lib/role-access";
+import {
+    canAccessDeveloperTools,
+    canAccessInterview,
+    isNonAdminStaff,
+} from "../../lib/role-access";
 
 const mockItem: InventoryItem = {
     id: "item-123",
@@ -54,10 +58,13 @@ export function runInventoryUnitTests() {
             liabilityAgreed: true,
             signature: "Manav Kohli",
         });
-        assert(!result.valid, "Should fail when requested qty exceeds per-request limit");
+        assert(
+            !result.valid,
+            "Should fail when requested qty exceeds per-request limit",
+        );
         assert(
             result.error?.includes("exceeds per-member limit") === true,
-            "Error message should mention per-member limit"
+            "Error message should mention per-member limit",
         );
     });
 
@@ -76,10 +83,13 @@ export function runInventoryUnitTests() {
             liabilityAgreed: true,
             signature: "Manav Kohli",
         });
-        assert(!result.valid, "Should fail when requested qty exceeds available stock");
+        assert(
+            !result.valid,
+            "Should fail when requested qty exceeds available stock",
+        );
         assert(
             result.error?.includes("exceeds available stock") === true,
-            "Error message should mention available stock"
+            "Error message should mention available stock",
         );
     });
 
@@ -98,7 +108,10 @@ export function runInventoryUnitTests() {
             signature: "Manav Kohli",
         });
         assert(!result.valid, "Should fail when available quantity is 0");
-        assert(result.error === "Item is currently out of stock.", "Expected out of stock error");
+        assert(
+            result.error === "Item is currently out of stock.",
+            "Expected out of stock error",
+        );
     });
 
     // 2. Date Bounds
@@ -112,10 +125,13 @@ export function runInventoryUnitTests() {
             liabilityAgreed: true,
             signature: "Manav Kohli",
         });
-        assert(!result.valid, "Should fail when return date exceeds max_borrow_days");
+        assert(
+            !result.valid,
+            "Should fail when return date exceeds max_borrow_days",
+        );
         assert(
             result.error?.includes("exceeds maximum allowed duration") === true,
-            "Error message should mention duration"
+            "Error message should mention duration",
         );
     });
 
@@ -129,7 +145,10 @@ export function runInventoryUnitTests() {
             liabilityAgreed: true,
             signature: "Manav Kohli",
         });
-        assert(!result.valid, "Should fail when return date is before start date");
+        assert(
+            !result.valid,
+            "Should fail when return date is before start date",
+        );
     });
 
     // 3. Liability & Consent
@@ -143,10 +162,13 @@ export function runInventoryUnitTests() {
             liabilityAgreed: false, // unchecked
             signature: "Manav Kohli",
         });
-        assert(!result.valid, "Should fail when liability checkbox is unchecked");
+        assert(
+            !result.valid,
+            "Should fail when liability checkbox is unchecked",
+        );
         assert(
             result.error?.includes("explicitly agree") === true,
-            "Error message should mention agreement"
+            "Error message should mention agreement",
         );
     });
 
@@ -173,36 +195,83 @@ export function runInventoryUnitTests() {
 
     // 4. RBAC Gates
     runTest("test_unauthenticated_user_denied_access", () => {
-        assert(canAccessMemberInventory(false) === false, "Unauthenticated user denied member inventory");
+        assert(
+            canAccessMemberInventory(false) === false,
+            "Unauthenticated user denied member inventory",
+        );
     });
 
     runTest("test_member_role_can_access_catalog_only", () => {
-        assert(canAccessMemberInventory(true) === true, "Logged in user can access member inventory");
-        assert(canAccessAdminInventory("member") === false, "Regular member cannot access admin inventory");
+        assert(
+            canAccessMemberInventory(true) === true,
+            "Logged in user can access member inventory",
+        );
+        assert(
+            canAccessAdminInventory("member") === false,
+            "Regular member cannot access admin inventory",
+        );
     });
 
     runTest("test_panel_roles_keep_student_access_and_interview", () => {
-        for (const slug of ["panel-1", "recruitment-panel", "panelist", "panel-members"]) {
+        for (const slug of [
+            "panel-1",
+            "recruitment-panel",
+            "panelist",
+            "panel-members",
+        ]) {
             assert(canAccessInterview(slug), slug + " can access Interview");
-            assert(!canAccessAdminInventory(slug), slug + " cannot manage inventory");
-            assert(canAccessMemberInventory(true), slug + " can use student inventory");
-            assert(!canAccessDeveloperTools(slug), slug + " cannot open Developer Controls");
+            assert(
+                !canAccessAdminInventory(slug),
+                slug + " cannot manage inventory",
+            );
+            assert(
+                canAccessMemberInventory(true),
+                slug + " can use student inventory",
+            );
+            assert(
+                !canAccessDeveloperTools(slug),
+                slug + " cannot open Developer Controls",
+            );
             assert(isNonAdminStaff(slug), slug + " cannot open admin routes");
         }
-        assert(!canAccessInterview("control-panel"), "Unrelated role names do not grant access");
+        assert(
+            !canAccessInterview("control-panel"),
+            "Unrelated role names do not grant access",
+        );
     });
 
     runTest("test_developer_can_use_operations_and_interview", () => {
-        assert(canAccessInterview("developer"), "Developer can access Interview");
-        assert(canAccessDeveloperTools("developer"), "Developer can access Developer Controls");
-        assert(canAccessAdminInventory("developer"), "Developer can manage inventory");
-        assert(canAccessMemberInventory(true), "Developer can borrow equipment");
-        assert(isNonAdminStaff("developer"), "Developer cannot open admin routes");
+        assert(
+            canAccessInterview("developer"),
+            "Developer can access Interview",
+        );
+        assert(
+            canAccessDeveloperTools("developer"),
+            "Developer can access Developer Controls",
+        );
+        assert(
+            canAccessAdminInventory("developer"),
+            "Developer can manage inventory",
+        );
+        assert(
+            canAccessMemberInventory(true),
+            "Developer can borrow equipment",
+        );
+        assert(
+            isNonAdminStaff("developer"),
+            "Developer cannot open admin routes",
+        );
     });
 
     runTest("test_admin_role_can_access_both_views", () => {
-        assert(canAccessAdminInventory("admin") === true, "admin can access admin inventory");
-        assert(canAccessMemberInventory(true) === true, "admin can access member catalog");
+        assert(
+            canAccessAdminInventory("admin") === true,
+            "admin can access admin inventory",
+        );
+        assert(
+            canAccessMemberInventory(true) === true,
+            "admin can access member catalog",
+        );
     });
 
     console.log("--- All inventory unit tests passed ---");

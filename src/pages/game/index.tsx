@@ -3,16 +3,29 @@ import fpPromise from "@fingerprintjs/fingerprintjs";
 import DinoGame, { preloadDinoAssets } from "@/components/game/DinoGame";
 import FeedbackForm, { FeedbackData } from "@/components/FeedbackForm";
 import { useAuthRole } from "@/lib/useAuthRole";
-import { canAccessDeveloperTools, isInterviewPanelRole } from "@/lib/role-access";
+import {
+    canAccessDeveloperTools,
+    isInterviewPanelRole,
+} from "@/lib/role-access";
 import { gameRequest } from "@/lib/supabase/actions/game.actions";
 import NotFound from "@/pages/404";
 import { motion, AnimatePresence } from "framer-motion";
 
 export default function GamePage() {
     const { role, loading, userId } = useAuthRole();
-    if (loading) return <p role="status" className="p-6">Loading Game Data...</p>;
+    if (loading)
+        return (
+            <p role="status" className="p-6">
+                Loading Game Data...
+            </p>
+        );
     if (isInterviewPanelRole(role?.slug)) return <NotFound />;
-    return <Game key={userId ?? "guest"} canManageGame={canAccessDeveloperTools(role?.slug)} />;
+    return (
+        <Game
+            key={userId ?? "guest"}
+            canManageGame={canAccessDeveloperTools(role?.slug)}
+        />
+    );
 }
 
 function Game({ canManageGame }: { canManageGame: boolean }) {

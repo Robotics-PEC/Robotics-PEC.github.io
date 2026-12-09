@@ -60,6 +60,10 @@ export interface FormTeamType {
     role: string;
     image: string;
     category: string;
+    description: string;
+    department: string;
+    github: string;
+    linkedin: string;
 }
 
 export interface FormProjectType {

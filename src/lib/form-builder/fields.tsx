@@ -707,15 +707,7 @@ function ImageFieldRenderer({
             <FormControl>
                 <Blob
                     id={config[FieldConfigKey.NAME]}
-                    onChange={(value: any) => {
-                        // Handle the state update from Blob
-                        if (typeof value === "function") {
-                            const prev = formField.value || "";
-                            formField.onChange(value(prev));
-                        } else {
-                            formField.onChange(value);
-                        }
-                    }}
+                    setData={formField.onChange}
                     setFileName={setFileName}
                 />
             </FormControl>

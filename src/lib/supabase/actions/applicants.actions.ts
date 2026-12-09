@@ -993,8 +993,12 @@ export const subscribeToApplicantUpdates = (
 export const batchUpdateApplicantStatuses = async (
     updates: { id: string; status: "accepted" | "rejected" }[],
 ): Promise<{ success: boolean; updatedCount: number }> => {
-    const accepted = updates.filter((item) => item.status === "accepted").map((item) => item.id);
-    const rejected = updates.filter((item) => item.status === "rejected").map((item) => item.id);
+    const accepted = updates
+        .filter((item) => item.status === "accepted")
+        .map((item) => item.id);
+    const rejected = updates
+        .filter((item) => item.status === "rejected")
+        .map((item) => item.id);
     const { data, error } = await client.rpc("publish_applicant_statuses", {
         p_accepted: accepted,
         p_rejected: rejected,

@@ -63,7 +63,9 @@ const PanelistControls = () => {
                         </h1>
                         <p className="text-gray-500 text-sm font-mono tracking-widest">
                             SYS.MODULE: GLOBAL_PLATFORM_STATE // ACCESS:
-                            {role?.slug === "admin" ? "ADMINISTRATOR" : "DEVELOPER"}
+                            {role?.slug === "admin"
+                                ? "ADMINISTRATOR"
+                                : "DEVELOPER"}
                         </p>
                     </div>
                     <div className="hidden sm:block text-right font-mono">
