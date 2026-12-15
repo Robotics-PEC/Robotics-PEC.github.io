@@ -72,9 +72,9 @@ const QuickLinks = () => {
         { href: "/activities", label: "Activities" },
         { href: "/events", label: "Events" },
         { href: "/contact", label: "Contact" },
-        { href: "https://www.roboticspec.com/Docify/", label: "Docify" },
+        { href: "Docify", label: "Docify" },
         {
-            href: "https://www.roboticspec.com/pyq/",
+            href: "pyq",
             label: "Previous Year Questions",
         },
     ];
