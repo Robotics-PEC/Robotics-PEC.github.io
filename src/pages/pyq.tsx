@@ -1,6 +1,7 @@
 import { useState, useEffect, useMemo } from "react";
 import { client } from "@/lib/supabase/supabase";
 import {
+    PYQ_BRANCHES,
     fetchVerifiedPapers,
     QuestionPaper,
 } from "@/lib/supabase/actions/pyq.actions";
@@ -29,6 +30,13 @@ import {
 } from "@/components/ui/accordion";
 import { Button } from "@/components/ui/button";
 import {
+    Select,
+    SelectContent,
+    SelectItem,
+    SelectTrigger,
+    SelectValue,
+} from "@/components/ui/select";
+import {
     DynamicForm,
     FormConfig,
     FormConfigKey,
@@ -40,6 +48,7 @@ import {
 } from "@/lib/form-builder";
 import dynamic from "next/dynamic";
 import DinoSubmitOverlay from "@/components/DinoSubmitOverlay";
+import { Filter } from "lucide-react";
 
 const PdfPreview = dynamic(() => import("@/components/PdfPreview"), {
     ssr: false,
@@ -58,12 +67,20 @@ const PYQPage = () => {
         null,
     );
     const [paperUrl, setPaperUrl] = useState<string | null>(null);
+    const [selectedBranch, setSelectedBranch] = useState<string>("all");
     const { user, userId } = useAuthRole();
+
+    const filteredPapers = useMemo(() => {
+        if (selectedBranch == "all") return papers;
+        return papers.filter((paper) => {
+            return paper.branch === selectedBranch;
+        });
+    }, [papers, selectedBranch]);
 
     const groupedPapers = useMemo(() => {
         const years: Record<number, Record<string, QuestionPaper[]>> = {};
 
-        papers.forEach((paper) => {
+        filteredPapers.forEach((paper) => {
             ((years[paper.year] ??= {})[paper.type] ??= []).push(paper);
         });
 
@@ -80,7 +97,7 @@ const PYQPage = () => {
                     )
                     .map(([type, papers]) => ({ type, papers })),
             }));
-    }, [papers]);
+    }, [filteredPapers]);
 
     const pyqUploadFormConfig: FormConfig = {
         [FormConfigKey.SECTIONS]: [
@@ -111,6 +128,19 @@ const PYQPage = () => {
                             { label: "Mid-term", value: "midterm" },
                             { label: "End-term", value: "endterm" },
                         ],
+                    },
+                    {
+                        [FieldConfigKey.NAME]: "branch",
+                        [FieldConfigKey.LABEL]: "Branch",
+                        [FieldConfigKey.TYPE]: FieldType.SELECT,
+                        [FieldConfigKey.REQUIRED]: true,
+                        [FieldConfigKey.PLACEHOLDER]: "Select branch",
+                        [FieldConfigKey.OPTIONS]: PYQ_BRANCHES.map(
+                            (branch) => ({
+                                label: branch,
+                                value: branch,
+                            }),
+                        ),
                     },
                     {
                         [FieldConfigKey.NAME]: "file",
@@ -158,9 +188,10 @@ const PYQPage = () => {
     }, [selectedPaper]);
 
     const handleUpload = async (values: any) => {
-        const { file, courseCode, year, type } = values;
+        const { file, courseCode, year, type, branch } = values;
 
-        if (!file || !courseCode || !year || !type || !userId) return;
+        if (!file || !courseCode || !year || !type || !userId || !branch)
+            return;
 
         // Get profile ID
         const { data: profile, error: profileError } =
@@ -199,6 +230,7 @@ const PYQPage = () => {
                     type,
                     filePath: fileName,
                     uploaderId: profile.id, // Pass profile ID
+                    branch: branch,
                 }),
             });
 
@@ -238,30 +270,62 @@ const PYQPage = () => {
                 description="Explore previous year question papers for different courses."
             />
             <div className="container mx-auto p-4">
-                <div className="flex flex-row justify-between">
-                    <h1 className="text-3xl font-bold mb-4">
+                <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between mb-6">
+                    <h1 className="text-3xl font-bold">
                         Previous Year Questions
                     </h1>
+                    <div className="flex flex-wrap items-center gap-3">
+                        <search className="flex w-full sm:w-auto items-center gap-2">
+                            <label
+                                htmlFor="branch-filter"
+                                className="text-sm font-medium whitespace-nowrap"
+                            >
+                                Branch
+                            </label>
+                            <Filter className="h-5 w-4 shrink-0 text-muted-foreground" />
+                            <Select
+                                value={selectedBranch}
+                                onValueChange={setSelectedBranch}
+                            >
+                                <SelectTrigger
+                                    id="branch-filter"
+                                    className="w-30 sm:w-full"
+                                >
+                                    <SelectValue placeholder="All Branches" />
+                                </SelectTrigger>
+                                <SelectContent>
+                                    <SelectItem value="all">
+                                        All Branches
+                                    </SelectItem>
+                                    {PYQ_BRANCHES.map((branch) => (
+                                        <SelectItem key={branch} value={branch}>
+                                            {branch}
+                                        </SelectItem>
+                                    ))}
+                                </SelectContent>
+                            </Select>
+                        </search>
 
-                    {user && (
-                        <Dialog
-                            open={isUploadOpen}
-                            onOpenChange={setIsUploadOpen}
-                        >
-                            <DialogTrigger asChild>
-                                <Button className="mb-4">Upload Paper</Button>
-                            </DialogTrigger>
-                            <DialogContent>
-                                <DialogHeader>
-                                    <DialogTitle>Upload Paper</DialogTitle>
-                                </DialogHeader>
-                                <DynamicForm
-                                    config={pyqUploadFormConfig}
-                                    onSubmit={handleUpload}
-                                />
-                            </DialogContent>
-                        </Dialog>
-                    )}
+                        {user && (
+                            <Dialog
+                                open={isUploadOpen}
+                                onOpenChange={setIsUploadOpen}
+                            >
+                                <DialogTrigger asChild>
+                                    <Button>Upload Paper</Button>
+                                </DialogTrigger>
+                                <DialogContent>
+                                    <DialogHeader>
+                                        <DialogTitle>Upload Paper</DialogTitle>
+                                    </DialogHeader>
+                                    <DynamicForm
+                                        config={pyqUploadFormConfig}
+                                        onSubmit={handleUpload}
+                                    />
+                                </DialogContent>
+                            </Dialog>
+                        )}
+                    </div>
                 </div>
 
                 {groupedPapers.length === 0 ? (
