@@ -67,13 +67,17 @@ const PYQPage = () => {
         null,
     );
     const [paperUrl, setPaperUrl] = useState<string | null>(null);
-    const [selectedBranch, setSelectedBranch] = useState<string>("all");
+    const [selectedBranch, setSelectedBranch] =
+        useState<string>("All Branches");
     const { user, userId } = useAuthRole();
 
     const filteredPapers = useMemo(() => {
-        if (selectedBranch == "all") return papers;
+        if (selectedBranch === "All Branches") return papers;
         return papers.filter((paper) => {
-            return paper.branch === selectedBranch;
+            return (
+                paper.branch === selectedBranch ||
+                paper.branch === "All Branches"
+            );
         });
     }, [papers, selectedBranch]);
 
@@ -294,9 +298,6 @@ const PYQPage = () => {
                                     <SelectValue placeholder="All Branches" />
                                 </SelectTrigger>
                                 <SelectContent>
-                                    <SelectItem value="all">
-                                        All Branches
-                                    </SelectItem>
                                     {PYQ_BRANCHES.map((branch) => (
                                         <SelectItem key={branch} value={branch}>
                                             {branch}

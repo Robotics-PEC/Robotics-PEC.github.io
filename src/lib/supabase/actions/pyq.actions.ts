@@ -1,6 +1,7 @@
 import { client } from "@/lib/supabase/supabase";
 
 export const PYQ_BRANCHES = [
+    "All Branches",
     "Aerospace Engineering",
     "Bachelor of Design (B.Des)",
     "Civil Engineering",
