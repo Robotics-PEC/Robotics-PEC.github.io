@@ -21,8 +21,20 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
     }
 
     try {
-        const { courseCode, year, type, filePath, uploaderId } = req.body;
+        const { courseCode, year, type, filePath, uploaderId, branch } =
+            req.body;
         const supabase = getSupabaseClient(req);
+
+        if (
+            !courseCode ||
+            !year ||
+            !type ||
+            !branch ||
+            !filePath ||
+            !uploaderId
+        ) {
+            return res.status(400).json({ error: "Missing required fields" });
+        }
 
         const { data, error } = await supabase
             .from("questionPapers")
@@ -34,6 +46,7 @@ const handler = async (req: NextApiRequest, res: NextApiResponse) => {
                     filePath,
                     uploaderId,
                     isVerified: false,
+                    branch,
                 },
             ])
             .select();

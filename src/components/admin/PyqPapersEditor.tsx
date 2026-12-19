@@ -127,6 +127,7 @@ export default function PyqPapersEditor() {
                     <TableRow>
                         <TableHead>Course Code</TableHead>
                         <TableHead>Year</TableHead>
+                        <TableHead>Branch</TableHead>
                         <TableHead>Type</TableHead>
                         <TableHead>Action</TableHead>
                         <TableHead>Verified</TableHead>
@@ -137,6 +138,7 @@ export default function PyqPapersEditor() {
                         <TableRow key={paper.id}>
                             <TableCell>{paper.courseCode}</TableCell>
                             <TableCell>{paper.year}</TableCell>
+                            <TableCell>{paper.branch || "Null"}</TableCell>
                             <TableCell>{paper.type}</TableCell>
                             <TableCell>
                                 <Button
